@@ -6,6 +6,7 @@ import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
 import Section from '../components/Section.astro';
 import ProjectCase from '../components/ProjectCase.astro';
+import Testimonials from '../components/Testimonials.astro';
 import portrait from '../assets/profile.jpg';
 import { about, certifications, education, experience, profile, projects, skills, training } from '../data/portfolio';
 
@@ -188,6 +189,10 @@ const ext = { target: '_blank', rel: 'noopener' } as const;
           ))
         }
       </ol>
+    </Section>
+
+    <Section id="testimonials" title="Testimonials" intro="From colleagues, classmates and teammates, in their own words.">
+      <Testimonials />
     </Section>
 
     <Section id="contact" title="Contact">

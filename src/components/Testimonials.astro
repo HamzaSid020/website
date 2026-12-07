@@ -1,0 +1,49 @@
+---
+import { Image } from 'astro:assets';
+import { testimonials } from '../data/testimonials';
+
+/** Split long quotes into a lead excerpt (whole sentences) and the remainder. */
+function split(quote: string): [string, string] {
+  if (quote.length <= 360) return [quote, ''];
+  const sentences = quote.match(/[^.!?]+[.!?]+(\s|$)/g) ?? [quote];
+  let lead = '';
+  for (const s of sentences) {
+    if (lead.length >= 200) break;
+    lead += s;
+  }
+  return [lead.trim(), quote.slice(lead.length).trim()];
+}
+---
+
+<ul class="grid gap-x-10 gap-y-10 md:grid-cols-2">
+  {
+    testimonials.map((t) => {
+      const [lead, rest] = split(t.quote);
+      return (
+        <li class="border-t border-rule pt-5">
+          <figure class="grid gap-4">
+            <blockquote class="prose-measure">
+              <p>{lead}</p>
+              {rest && (
+                <details class="group mt-1">
+                  <summary class="link inline-flex min-h-11 cursor-pointer list-none items-center font-medium [&::-webkit-details-marker]:hidden">
+                    <span class="group-open:hidden">Read the full quote</span>
+                    <span class="hidden group-open:inline">Show less</span>
+                  </summary>
+                  <p>{rest}</p>
+                </details>
+              )}
+            </blockquote>
+            <figcaption class="flex items-center gap-3">
+              <Image src={t.photo} alt="" width={44} height={44} widths={[44, 88]} sizes="44px" class="size-11 rounded-full object-cover" loading="lazy" />
+              <span>
+                <span class="block font-semibold">{t.name}</span>
+                <span class="block text-[0.9375rem] text-graphite">{t.role}</span>
+              </span>
+            </figcaption>
+          </figure>
+        </li>
+      );
+    })
+  }
+</ul>

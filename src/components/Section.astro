@@ -15,11 +15,11 @@ const headingId = `${id}-heading`;
   <div
     class:list={[
       'mx-auto max-w-[75rem] px-5 py-16 sm:px-8 sm:py-20',
-      layout === 'split' && 'grid gap-8 lg:grid-cols-12 lg:gap-10',
+      layout === 'split' && 'grid gap-8 xl:grid-cols-12 xl:gap-10',
     ]}
   >
-    <header class:list={[layout === 'split' ? 'lg:col-span-3' : 'mb-10 grid gap-4 lg:grid-cols-12 lg:gap-10']}>
-      <h2 id={headingId} class:list={['heading text-[2.125rem] sm:text-[2.625rem]', layout === 'stacked' && 'lg:col-span-3']}>
+    <header class:list={[layout === 'split' ? 'xl:col-span-4' : 'mb-10 grid gap-4 lg:grid-cols-12 lg:gap-10']}>
+      <h2 id={headingId} class:list={['heading text-[2.125rem] sm:text-[2.625rem]', layout === 'split' ? 'xl:text-[2.25rem]' : 'lg:col-span-3']}>
         {title}
       </h2>
       {
@@ -30,7 +30,7 @@ const headingId = `${id}-heading`;
         )
       }
     </header>
-    <div class:list={['min-w-0', layout === 'split' && 'lg:col-span-9']}>
+    <div class:list={['min-w-0', layout === 'split' && 'xl:col-span-8']}>
       <slot />
     </div>
   </div>
