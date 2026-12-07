@@ -89,9 +89,9 @@ const edges = spec.edges.map((e, i) => {
 const boxes = [...nodes.values()];
 const markerId = `${spec.id}-arrow`;
 const markerHiId = `${spec.id}-arrow-hi`;
-const titleId = `${spec.id}-title`;
-const descId = `${spec.id}-desc`;
-const noteId = `${spec.id}-note`;
+const titleId = `diagram-${spec.id}-title`;
+const descId = `diagram-${spec.id}-desc`;
+const noteId = `diagram-${spec.id}-note`;
 ---
 
 <figure class="diagram" data-diagram style={`--marker:url(#${markerId});--marker-hi:url(#${markerHiId})`}>

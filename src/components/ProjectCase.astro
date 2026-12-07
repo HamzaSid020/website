@@ -11,7 +11,7 @@ const { project } = Astro.props;
 const headingId = `${project.id}-title`;
 ---
 
-<article id={project.id} aria-labelledby={headingId} class="project min-w-0 scroll-mt-20">
+<article id={project.id} aria-labelledby={headingId} class="project min-w-0">
   <header class="grid gap-6 lg:grid-cols-12 lg:gap-10">
     <div class="lg:col-span-3">
       <p class="text-[0.9375rem] text-graphite">{project.kind}</p>
