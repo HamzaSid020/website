@@ -1,0 +1,422 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { DiagramSpec, DiagramNode, Side } from './types';
+
+interface Props {
+  spec: DiagramSpec;
+}
+
+const { spec } = Astro.props;
+const DEFAULT_W = 170;
+const DEFAULT_H = 58;
+
+type Box = Required<Pick<DiagramNode, 'w' | 'h'>> & DiagramNode;
+const nodes = new Map<string, Box>(
+  spec.nodes.map((n) => [n.id, { ...n, w: n.w ?? DEFAULT_W, h: n.h ?? DEFAULT_H }]),
+);
+
+const get = (id: string): Box => {
+  const n = nodes.get(id);
+  if (!n) throw new Error(`Diagram "${spec.id}": unknown node "${id}"`);
+  return n;
+};
+
+const center = (n: Box): [number, number] => [n.x + n.w / 2, n.y + n.h / 2];
+
+function anchor(n: Box, side: Side): [number, number] {
+  const [cx, cy] = center(n);
+  switch (side) {
+    case 'left':
+      return [n.x, cy];
+    case 'right':
+      return [n.x + n.w, cy];
+    case 'top':
+      return [cx, n.y];
+    case 'bottom':
+      return [cx, n.y + n.h];
+  }
+}
+
+function autoSides(a: Box, b: Box): [Side, Side] {
+  const [ax, ay] = center(a);
+  const [bx, by] = center(b);
+  const dx = bx - ax;
+  const dy = by - ay;
+  if (Math.abs(dx) >= Math.abs(dy)) return dx >= 0 ? ['right', 'left'] : ['left', 'right'];
+  return dy >= 0 ? ['bottom', 'top'] : ['top', 'bottom'];
+}
+
+const edges = spec.edges.map((e, i) => {
+  const a = get(e.from);
+  const b = get(e.to);
+  const [autoFrom, autoTo] = autoSides(a, b);
+  const fromSide = e.fromSide ?? autoFrom;
+  const toSide = e.toSide ?? autoTo;
+  const start = anchor(a, fromSide);
+  const end = anchor(b, toSide);
+
+  let pts: [number, number][];
+  if (e.via) {
+    pts = [start, ...e.via, end];
+  } else if (fromSide === 'left' || fromSide === 'right') {
+    const bx = e.bend ?? (start[0] + end[0]) / 2;
+    pts = start[1] === end[1] ? [start, end] : [start, [bx, start[1]], [bx, end[1]], end];
+  } else {
+    const by = e.bend ?? (start[1] + end[1]) / 2;
+    pts = start[0] === end[0] ? [start, end] : [start, [start[0], by], [end[0], by], end];
+  }
+
+  // Path length (for the draw-in) and the longest segment (for the label).
+  let length = 0;
+  let longest = { len: -1, mid: [0, 0] as [number, number], horizontal: true };
+  for (let k = 1; k < pts.length; k++) {
+    const [x1, y1] = pts[k - 1];
+    const [x2, y2] = pts[k];
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    length += len;
+    if (len > longest.len) longest = { len, mid: [(x1 + x2) / 2, (y1 + y2) / 2], horizontal: y1 === y2 };
+  }
+
+  return {
+    ...e,
+    index: i,
+    d: pts.map(([x, y], k) => `${k ? 'L' : 'M'}${x} ${y}`).join(' '),
+    length: Math.ceil(length),
+    labelAt: longest,
+  };
+});
+
+const boxes = [...nodes.values()];
+const markerId = `${spec.id}-arrow`;
+const markerHiId = `${spec.id}-arrow-hi`;
+const titleId = `${spec.id}-title`;
+const descId = `${spec.id}-desc`;
+const noteId = `${spec.id}-note`;
+---
+
+<figure class="diagram" data-diagram style={`--marker:url(#${markerId});--marker-hi:url(#${markerHiId})`}>
+  <div class="diagram-scroll" tabindex="0" role="region" aria-label={`${spec.title}, scrollable`}>
+    <svg
+      viewBox={`0 0 ${spec.width} ${spec.height}`}
+      role="group"
+      aria-labelledby={titleId}
+      aria-describedby={descId}
+      style={`min-width:${Math.round(spec.width * 0.72)}px`}
+    >
+      <title id={titleId}>{spec.title}</title>
+      <desc id={descId}>{spec.description}</desc>
+      <defs>
+        <pattern id={`${spec.id}-grid`} width="20" height="20" patternUnits="userSpaceOnUse">
+          <path d="M20 0H0V20" fill="none" stroke="var(--grid)" stroke-width="1"></path>
+        </pattern>
+        <marker id={markerId} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0L10 5L0 10z" fill="var(--ink)"></path>
+        </marker>
+        <marker id={markerHiId} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0L10 5L0 10z" fill="var(--signal)"></path>
+        </marker>
+      </defs>
+
+      <rect width={spec.width} height={spec.height} fill={`url(#${spec.id}-grid)`}></rect>
+
+      {
+        spec.groups.map((g) => (
+          <g class="d-group" aria-hidden="true">
+            <rect x={g.x} y={g.y} width={g.w} height={g.h} rx="10" class:list={[{ dashed: g.dashed }]} />
+            <text x={g.x + 12} y={g.y + 20}>{g.label}</text>
+          </g>
+        ))
+      }
+
+      <g class="d-edges" aria-hidden="true">
+        {
+          edges.map((e) => (
+            <g class="d-edge" data-from={e.from} data-to={e.to}>
+              <path
+                d={e.d}
+                class:list={[{ dashed: e.dashed }]}
+                style={`--len:${e.length};--i:${e.index}`}
+              />
+              {e.label && (
+                <text
+                  x={e.labelAt.horizontal ? e.labelAt.mid[0] : e.labelAt.mid[0] + 8}
+                  y={e.labelAt.horizontal ? e.labelAt.mid[1] - 7 : e.labelAt.mid[1] + 4}
+                  text-anchor={e.labelAt.horizontal ? 'middle' : 'start'}
+                >
+                  {e.label}
+                </text>
+              )}
+            </g>
+          ))
+        }
+      </g>
+
+      {
+        boxes.map((n) => (
+          <g
+            class:list={['d-node', { external: n.external }]}
+            data-id={n.id}
+            data-note={n.note ?? ''}
+            data-label={n.label}
+            tabindex="0"
+            role="img"
+            aria-label={`${n.label}${n.sub ? `, ${n.sub}` : ''}${n.note ? `. ${n.note}` : ''}`}
+          >
+            <rect x={n.x} y={n.y} width={n.w} height={n.h} rx="6" />
+            <Icon
+              name={`lucide:${n.icon}`}
+              x={n.x + 12}
+              y={n.y + n.h / 2 - 9}
+              width={18}
+              height={18}
+              aria-hidden="true"
+              class="d-icon"
+            />
+            <text class="d-label" x={n.x + 40} y={n.sub ? n.y + n.h / 2 - 3 : n.y + n.h / 2 + 5}>
+              {n.label}
+            </text>
+            {n.sub && (
+              <text class="d-sub" x={n.x + 40} y={n.y + n.h / 2 + 13}>
+                {n.sub}
+              </text>
+            )}
+          </g>
+        ))
+      }
+    </svg>
+  </div>
+
+  <figcaption>
+    <p id={noteId} class="diagram-note" aria-live="polite" data-default="Hover or focus a component to see what it does.">
+      Hover or focus a component to see what it does.
+    </p>
+    <p class="diagram-scroll-hint">Scroll sideways to see the whole diagram.</p>
+    <details class="diagram-text">
+      <summary>Read this diagram as text</summary>
+      <ol>
+        {spec.steps.map((s) => <li>{s}</li>)}
+      </ol>
+    </details>
+  </figcaption>
+</figure>
+
+<style>
+  .diagram {
+    margin: 0;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    background: var(--sheet);
+    overflow: hidden;
+  }
+
+  .diagram-scroll {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  .diagram-scroll:focus-visible {
+    outline-offset: -3px;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: var(--font-sans);
+  }
+
+  .d-group rect {
+    fill: none;
+    stroke: var(--rule-strong);
+    stroke-width: 1;
+  }
+  .d-group rect.dashed {
+    stroke-dasharray: 6 5;
+  }
+  .d-group text {
+    fill: var(--graphite);
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+
+  .d-edge path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.25;
+    marker-end: var(--marker);
+    transition:
+      stroke 150ms ease,
+      opacity 150ms ease;
+  }
+  .d-edge path.dashed {
+    stroke-dasharray: 5 4;
+  }
+  .d-edge text {
+    fill: var(--graphite);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    paint-order: stroke;
+    stroke: var(--sheet);
+    stroke-width: 5px;
+    stroke-linejoin: round;
+  }
+
+  .d-node {
+    cursor: default;
+    outline: none;
+  }
+  .d-node rect {
+    fill: var(--sheet);
+    stroke: var(--ink);
+    stroke-width: 1.25;
+    transition:
+      stroke 150ms ease,
+      fill 150ms ease;
+  }
+  .d-node.external rect {
+    stroke-dasharray: 4 3;
+  }
+  .d-node .d-icon {
+    color: var(--graphite);
+  }
+  .d-label {
+    fill: var(--ink);
+    font-size: 13.5px;
+    font-weight: 600;
+    font-stretch: 85%;
+  }
+  .d-sub {
+    fill: var(--graphite);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+  }
+
+  /* Highlight: the focused/hovered node and everything it connects to. */
+  .diagram.is-tracing .d-edge path {
+    opacity: 0.28;
+  }
+  .diagram.is-tracing .d-node:not(.is-related) {
+    opacity: 0.55;
+  }
+  .diagram .d-edge.is-related path {
+    opacity: 1;
+    stroke: var(--signal);
+    stroke-width: 1.75;
+    marker-end: var(--marker-hi);
+  }
+  .d-node.is-active rect,
+  .d-node:focus-visible rect {
+    stroke: var(--signal);
+    stroke-width: 2;
+    fill: var(--signal-wash);
+  }
+  .d-node.is-active .d-icon,
+  .d-node:focus-visible .d-icon {
+    color: var(--signal);
+  }
+
+  /* The page's one orchestrated motion: flow lines draw in once. Only armed by JS. */
+  @media (prefers-reduced-motion: no-preference) {
+    .diagram.will-draw .d-edge path:not(.dashed) {
+      stroke-dasharray: calc(var(--len) * 1px);
+      stroke-dashoffset: calc(var(--len) * 1px);
+    }
+    .diagram.will-draw.is-drawn .d-edge path:not(.dashed) {
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 700ms cubic-bezier(0.3, 0.7, 0.2, 1) calc(var(--i) * 45ms);
+    }
+  }
+
+  figcaption {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.85rem 1.1rem 1rem;
+    border-top: 1px solid var(--rule);
+    font-size: 0.9375rem;
+    color: var(--graphite);
+  }
+  .diagram-note {
+    min-height: 1.5em;
+    color: var(--ink);
+  }
+  .diagram-scroll-hint {
+    font-size: 0.875rem;
+  }
+  @media (min-width: 64rem) {
+    .diagram-scroll-hint {
+      display: none;
+    }
+  }
+  .diagram-text summary {
+    cursor: pointer;
+    width: fit-content;
+    color: var(--signal);
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+  }
+  .diagram-text ol {
+    list-style: decimal;
+    padding-left: 1.25rem;
+    margin-top: 0.25rem;
+    display: grid;
+    gap: 0.35rem;
+    color: var(--ink);
+    max-width: 75ch;
+  }
+</style>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-diagram]').forEach((fig) => {
+    const note = fig.querySelector<HTMLElement>('.diagram-note');
+    const nodes = fig.querySelectorAll<SVGGElement>('.d-node');
+    const edges = fig.querySelectorAll<SVGGElement>('.d-edge');
+
+    const clear = () => {
+      fig.classList.remove('is-tracing');
+      fig.querySelectorAll('.is-related, .is-active').forEach((el) => el.classList.remove('is-related', 'is-active'));
+      if (note) note.textContent = note.dataset.default ?? '';
+    };
+
+    const trace = (node: SVGGElement) => {
+      clear();
+      const id = node.dataset.id;
+      fig.classList.add('is-tracing');
+      node.classList.add('is-active', 'is-related');
+      edges.forEach((edge) => {
+        const { from, to } = edge.dataset;
+        if (from === id || to === id) {
+          edge.classList.add('is-related');
+          const other = from === id ? to : from;
+          fig.querySelector(`.d-node[data-id="${other}"]`)?.classList.add('is-related');
+        }
+      });
+      if (note) note.textContent = `${node.dataset.label}: ${node.dataset.note}`;
+    };
+
+    nodes.forEach((node) => {
+      node.addEventListener('mouseenter', () => trace(node));
+      node.addEventListener('focus', () => trace(node));
+      node.addEventListener('mouseleave', () => {
+        if (document.activeElement !== node) clear();
+      });
+      node.addEventListener('blur', clear);
+    });
+
+    if (reduce || !('IntersectionObserver' in window)) return;
+    fig.classList.add('will-draw');
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            fig.classList.add('is-drawn');
+            io.disconnect();
+          }
+        });
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(fig);
+  });
+</script>
