@@ -4,9 +4,12 @@ import type { DiagramSpec, DiagramNode, Side } from './types';
 
 interface Props {
   spec: DiagramSpec;
+  /** "preview": static, decorative thumbnail for project cards (no focus stops, no caption). */
+  variant?: 'full' | 'preview';
 }
 
-const { spec } = Astro.props;
+const { spec, variant = 'full' } = Astro.props;
+const preview = variant === 'preview';
 const DEFAULT_W = 170;
 const DEFAULT_H = 58;
 
@@ -87,37 +90,49 @@ const edges = spec.edges.map((e, i) => {
 });
 
 const boxes = [...nodes.values()];
-const markerId = `${spec.id}-arrow`;
-const markerHiId = `${spec.id}-arrow-hi`;
-const titleId = `diagram-${spec.id}-title`;
-const descId = `diagram-${spec.id}-desc`;
-const noteId = `diagram-${spec.id}-note`;
+const uid = preview ? `${spec.id}-preview` : spec.id;
+const markerId = `${uid}-arrow`;
+const markerHiId = `${uid}-arrow-hi`;
+const titleId = `diagram-${uid}-title`;
+const descId = `diagram-${uid}-desc`;
+const noteId = `diagram-${uid}-note`;
+const defaultNote = 'Hover, tap or focus a component to see what it does. Arrow keys move between components.';
 ---
 
-<figure class="diagram" data-diagram style={`--marker:url(#${markerId});--marker-hi:url(#${markerHiId})`}>
-  <div class="diagram-scroll" tabindex="0" role="region" aria-label={`${spec.title}, scrollable`}>
+<figure
+  class:list={['diagram', { 'diagram-preview': preview }]}
+  data-diagram={preview ? undefined : ''}
+  aria-hidden={preview ? 'true' : undefined}
+  style={`--marker:url(#${markerId});--marker-hi:url(#${markerHiId})`}
+>
+  <div
+    class="diagram-scroll"
+    tabindex={preview ? undefined : '0'}
+    role={preview ? undefined : 'region'}
+    aria-label={preview ? undefined : `${spec.title}, scrollable`}
+  >
     <svg
       viewBox={`0 0 ${spec.width} ${spec.height}`}
-      role="group"
-      aria-labelledby={titleId}
-      aria-describedby={descId}
-      style={`min-width:${Math.round(spec.width * 0.72)}px`}
+      role={preview ? undefined : 'group'}
+      aria-labelledby={preview ? undefined : titleId}
+      aria-describedby={preview ? undefined : descId}
+      style={preview ? undefined : `min-width:${Math.round(spec.width * 0.72)}px`}
     >
-      <title id={titleId}>{spec.title}</title>
-      <desc id={descId}>{spec.description}</desc>
+      {!preview && <title id={titleId}>{spec.title}</title>}
+      {!preview && <desc id={descId}>{spec.description}</desc>}
       <defs>
-        <pattern id={`${spec.id}-grid`} width="20" height="20" patternUnits="userSpaceOnUse">
+        <pattern id={`${uid}-grid`} width="20" height="20" patternUnits="userSpaceOnUse">
           <path d="M20 0H0V20" fill="none" stroke="var(--grid)" stroke-width="1"></path>
         </pattern>
         <marker id={markerId} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0 0L10 5L0 10z" fill="var(--ink)"></path>
         </marker>
         <marker id={markerHiId} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M0 0L10 5L0 10z" fill="var(--signal)"></path>
+          <path d="M0 0L10 5L0 10z" fill="var(--pulse)"></path>
         </marker>
       </defs>
 
-      <rect width={spec.width} height={spec.height} fill={`url(#${spec.id}-grid)`}></rect>
+      <rect width={spec.width} height={spec.height} fill={`url(#${uid}-grid)`}></rect>
 
       {
         spec.groups.map((g) => (
@@ -152,15 +167,15 @@ const noteId = `diagram-${spec.id}-note`;
       </g>
 
       {
-        boxes.map((n) => (
+        boxes.map((n, k) => (
           <g
             class:list={['d-node', { external: n.external }]}
             data-id={n.id}
             data-note={n.note ?? ''}
             data-label={n.label}
-            tabindex="0"
-            role="img"
-            aria-label={`${n.label}${n.sub ? `, ${n.sub}` : ''}${n.note ? `. ${n.note}` : ''}`}
+            tabindex={preview ? undefined : k === 0 ? '0' : '-1'}
+            role={preview ? undefined : 'img'}
+            aria-label={preview ? undefined : `${n.label}${n.sub ? `, ${n.sub}` : ''}${n.note ? `. ${n.note}` : ''}`}
           >
             <rect x={n.x} y={n.y} width={n.w} height={n.h} rx="6" />
             <Icon
@@ -186,26 +201,38 @@ const noteId = `diagram-${spec.id}-note`;
     </svg>
   </div>
 
-  <figcaption>
-    <p id={noteId} class="diagram-note" aria-live="polite" data-default="Hover or focus a component to see what it does.">
-      Hover or focus a component to see what it does.
-    </p>
-    <p class="diagram-scroll-hint">Scroll sideways to see the whole diagram.</p>
-    <details class="diagram-text">
-      <summary>Read this diagram as text</summary>
-      <ol>
-        {spec.steps.map((s) => <li>{s}</li>)}
-      </ol>
-    </details>
-  </figcaption>
+  {
+    !preview && (
+      <figcaption>
+        <p id={noteId} class="diagram-note" aria-live="polite" data-default={defaultNote}>
+          {defaultNote}
+        </p>
+        <p class="diagram-scroll-hint">Scroll sideways to see the whole diagram.</p>
+        <details class="diagram-text">
+          <summary>Read this diagram as text</summary>
+          <ol>
+            {spec.steps.map((s) => <li>{s}</li>)}
+          </ol>
+        </details>
+      </figcaption>
+    )
+  }
 </figure>
 
 <style>
   .diagram {
     margin: 0;
     border: 1px solid var(--rule);
-    border-radius: 10px;
+    border-radius: 14px;
     background: var(--sheet);
+    overflow: hidden;
+  }
+  .diagram-preview {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .diagram-preview .diagram-scroll {
     overflow: hidden;
   }
 
@@ -299,19 +326,23 @@ const noteId = `diagram-${spec.id}-note`;
   }
   .diagram .d-edge.is-related path {
     opacity: 1;
-    stroke: var(--signal);
+    stroke: var(--pulse);
     stroke-width: 1.75;
     marker-end: var(--marker-hi);
   }
   .d-node.is-active rect,
   .d-node:focus-visible rect {
-    stroke: var(--signal);
+    stroke: var(--pulse);
     stroke-width: 2;
-    fill: var(--signal-wash);
+    fill: var(--pulse-wash);
   }
   .d-node.is-active .d-icon,
   .d-node:focus-visible .d-icon {
-    color: var(--signal);
+    color: var(--pulse);
+  }
+  .d-node:focus-visible rect {
+    stroke: var(--signal);
+    stroke-width: 2.5;
   }
 
   /* The page's one orchestrated motion: flow lines draw in once. Only armed by JS. */
@@ -395,13 +426,40 @@ const noteId = `diagram-${spec.id}-note`;
       if (note) note.textContent = `${node.dataset.label}: ${node.dataset.note}`;
     };
 
-    nodes.forEach((node) => {
+    const list = [...nodes];
+    // Roving tabindex: the drawing is one Tab stop; arrow keys move between components.
+    const moveTo = (index: number) => {
+      const next = list[(index + list.length) % list.length];
+      list.forEach((n) => n.setAttribute('tabindex', n === next ? '0' : '-1'));
+      next.focus();
+    };
+
+    list.forEach((node, index) => {
       node.addEventListener('mouseenter', () => trace(node));
-      node.addEventListener('focus', () => trace(node));
+      node.addEventListener('focus', () => {
+        list.forEach((n) => n.setAttribute('tabindex', n === node ? '0' : '-1'));
+        trace(node);
+      });
       node.addEventListener('mouseleave', () => {
         if (document.activeElement !== node) clear();
       });
       node.addEventListener('blur', clear);
+      // Touch: a tap focuses the component so its connections and note stay visible.
+      node.addEventListener('click', () => node.focus({ preventScroll: true }));
+      node.addEventListener('keydown', (e) => {
+        const keys: Record<string, number> = {
+          ArrowRight: index + 1,
+          ArrowDown: index + 1,
+          ArrowLeft: index - 1,
+          ArrowUp: index - 1,
+          Home: 0,
+          End: list.length - 1,
+        };
+        if (e.key in keys) {
+          e.preventDefault();
+          moveTo(keys[e.key]);
+        }
+      });
     });
 
     if (reduce || !('IntersectionObserver' in window)) return;

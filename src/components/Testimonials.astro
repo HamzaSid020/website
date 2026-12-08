@@ -1,10 +1,14 @@
 ---
 import { Image } from 'astro:assets';
-import { testimonials } from '../data/testimonials';
+import { Icon } from 'astro-icon/components';
+import { testimonials, type Testimonial } from '../data/testimonials';
+
+const featured = testimonials.filter((t) => t.featured);
+const rest = testimonials.filter((t) => !t.featured);
 
 /** Split long quotes into a lead excerpt (whole sentences) and the remainder. */
 function split(quote: string): [string, string] {
-  if (quote.length <= 360) return [quote, ''];
+  if (quote.length <= 340) return [quote, ''];
   const sentences = quote.match(/[^.!?]+[.!?]+(\s|$)/g) ?? [quote];
   let lead = '';
   for (const s of sentences) {
@@ -13,28 +17,31 @@ function split(quote: string): [string, string] {
   }
   return [lead.trim(), quote.slice(lead.length).trim()];
 }
+
+const parts = (t: Testimonial) => split(t.quote);
 ---
 
-<ul class="grid gap-x-10 gap-y-10 md:grid-cols-2">
+<ul class="grid gap-5 md:grid-cols-2">
   {
-    testimonials.map((t) => {
-      const [lead, rest] = split(t.quote);
+    featured.map((t) => {
+      const [lead, more] = parts(t);
       return (
-        <li class="border-t border-rule pt-5">
-          <figure class="grid gap-4">
-            <blockquote class="prose-measure">
+        <li class="panel p-6 sm:p-7">
+          <figure class="flex h-full flex-col gap-5">
+            <Icon name="lucide:quote" class="size-6 text-rule-strong" aria-hidden="true" />
+            <blockquote class="text-[1.0625rem]">
               <p>{lead}</p>
-              {rest && (
-                <details class="group mt-1">
-                  <summary class="link inline-flex min-h-11 cursor-pointer list-none items-center font-medium [&::-webkit-details-marker]:hidden">
-                    <span class="group-open:hidden">Read the full quote</span>
+              {more && (
+                <details class="group">
+                  <summary class="disclosure">
+                    <span class="group-open:hidden">Read the full recommendation</span>
                     <span class="hidden group-open:inline">Show less</span>
                   </summary>
-                  <p>{rest}</p>
+                  <p>{more}</p>
                 </details>
               )}
             </blockquote>
-            <figcaption class="flex items-center gap-3">
+            <figcaption class="mt-auto flex items-center gap-3 border-t border-rule pt-4">
               <Image src={t.photo} alt="" width={44} height={44} widths={[44, 88]} sizes="44px" class="size-11 rounded-full object-cover" loading="lazy" />
               <span>
                 <span class="block font-semibold">{t.name}</span>
@@ -47,3 +54,33 @@ function split(quote: string): [string, string] {
     })
   }
 </ul>
+
+{
+  rest.length > 0 && (
+    <details class="group mt-8">
+      <summary class="disclosure">
+        <Icon name="lucide:chevron-down" class="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+        <span class="group-open:hidden">Show {rest.length} more recommendations</span>
+        <span class="hidden group-open:inline">Hide the other recommendations</span>
+      </summary>
+      <ul class="mt-4 grid gap-x-10 md:grid-cols-2">
+        {rest.map((t) => (
+          <li class="border-t border-rule py-5">
+            <figure class="grid gap-3">
+              <blockquote class="text-[0.9875rem] text-graphite">
+                <p>{t.quote}</p>
+              </blockquote>
+              <figcaption class="flex items-center gap-3">
+                <Image src={t.photo} alt="" width={36} height={36} widths={[36, 72]} sizes="36px" class="size-9 rounded-full object-cover" loading="lazy" />
+                <span class="text-[0.9375rem]">
+                  <span class="font-semibold">{t.name}</span>
+                  <span class="text-graphite">, {t.role}</span>
+                </span>
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
+}

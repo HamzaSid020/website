@@ -17,14 +17,22 @@ npm run preview   # serve dist/ locally
 
 | Path | What |
 |---|---|
-| `src/data/portfolio.ts` | All page content: profile, skills, experience, projects, certifications, education |
+| `src/data/portfolio.ts` | All page content: profile, hero metrics, highlights, experience, toolkit, projects, certifications, lab, education |
+| `src/data/testimonials.ts` | Testimonials; `featured: true` puts one on the home page (keep it to three or four) |
 | `src/data/diagrams.ts` | Architecture diagram specs (nodes, edges, groups, text walk-through) |
-| `src/components/diagrams/Diagram.astro` | Renders a diagram spec as accessible, themeable SVG |
-| `src/components/` | Header, Hero, Section, ProjectCase |
+| `src/components/diagrams/Diagram.astro` | Renders a diagram spec as accessible, themeable SVG (`variant="preview"` for card thumbnails) |
+| `src/pages/index.astro` | Home page |
+| `src/pages/projects/[slug].astro` | One case-study page per project, at `/website/projects/<slug>/` |
+| `src/components/` | Header, Hero, Section, ProjectCard, Experience, Toolkit, Certifications, Lab, Testimonials, Footer |
+| `src/assets/` | Portrait, project visuals, official badge images, employer logos (optimized at build time) |
 | `src/styles/global.css` | Design tokens (light/dark) and shared styles |
 | `public/` | Resume PDF, favicon, social image, robots.txt |
 
-Every claim on the site should trace to the resume or to a file in a linked repository. Don't add metrics that aren't in those sources.
+### Adding to the Engineering lab
+
+Add an entry to `lab` in `src/data/portfolio.ts` once an article or demo is published and finished. While the list is empty the section shows an empty state.
+
+Every claim on the site should trace to the resume, a file or commit history in a linked repository, or a public credential page. Don't add metrics that aren't in those sources.
 
 ## Deploy
 

@@ -1,266 +1,173 @@
 ---
-import { Image } from 'astro:assets';
 import { Icon } from 'astro-icon/components';
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
 import Section from '../components/Section.astro';
-import ProjectCase from '../components/ProjectCase.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Experience from '../components/Experience.astro';
+import Toolkit from '../components/Toolkit.astro';
+import Certifications from '../components/Certifications.astro';
+import Lab from '../components/Lab.astro';
 import Testimonials from '../components/Testimonials.astro';
-import portrait from '../assets/profile.jpg';
-import { about, certifications, education, experience, profile, projects, skills, training } from '../data/portfolio';
+import Footer from '../components/Footer.astro';
+import { about, education, highlights, profile, projects } from '../data/portfolio';
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const year = new Date().getFullYear();
 const ext = { target: '_blank', rel: 'noopener' } as const;
 ---
 
 <Base
-  title="Hamza Siddiqui | Cloud and DevOps Engineer, AWS Certified | Mississauga, ON"
-  description="AWS Certified Cloud and DevOps engineer in Mississauga, Ontario. Terraform, GitHub Actions, Docker, Kubernetes and serverless AWS, with case studies and architecture diagrams."
+  title="Hamza Siddiqui | Cloud & DevOps Engineer, AWS Certified | Mississauga, Ontario"
+  description="AWS Certified Cloud and DevOps engineer in Mississauga, Ontario. Terraform, GitHub Actions, Docker, Kubernetes and serverless AWS, with project case studies and architecture diagrams."
 >
   <Header />
 
   <main id="main">
     <Hero />
 
-    <Section id="about" title="About">
-      <div class="grid gap-8 sm:grid-cols-[10rem_1fr] sm:gap-10">
-        <Image
-          src={portrait}
-          alt="Portrait of Hamza Siddiqui"
-          width={320}
-          height={320}
-          widths={[160, 320, 480]}
-          sizes="(min-width: 640px) 160px, 128px"
-          class="size-32 rounded-md object-cover sm:size-40"
-          loading="lazy"
-        />
-        <div class="prose-measure grid gap-4">
-          <p class="text-lg">{profile.summary}</p>
-          {about.map((p) => <p class="text-graphite">{p}</p>)}
-        </div>
-      </div>
-    </Section>
-
-    <Section id="skills" title="Skills">
-      <div class="grid gap-x-10 gap-y-9 sm:grid-cols-2">
+    <Section id="highlights" title="Career highlights" intro="What I have done most across four roles since 2022, with where each one comes from.">
+      <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {
-          skills.map((g) => (
-            <section class="border-t border-rule pt-4">
-              <div class="flex items-start justify-between gap-3">
-                <h3 class="font-semibold">{g.title}</h3>
-                {g.icons && (
-                  <ul class="flex shrink-0 gap-2 text-graphite">
-                    {g.icons.map((i) => (
-                      <li>
-                        <Icon name={i.name} class="size-[1.125rem]" role="img" aria-label={i.label} title={i.label} />
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-              <ul class="mt-3 grid gap-1.5 text-[0.9375rem] text-graphite">
-                {g.items.map((s) => <li>{s}</li>)}
-              </ul>
-            </section>
+          highlights.map((h) => (
+            <li class="panel flex flex-col gap-3 p-6">
+              <span class="grid size-10 place-items-center rounded-lg border border-rule bg-sheet-2 text-signal" aria-hidden="true">
+                <Icon name={h.icon} class="size-5" />
+              </span>
+              <h3 class="heading mt-1 text-[1.125rem]">{h.title}</h3>
+              <p class="text-[0.9375rem] text-graphite">{h.body}</p>
+              <p class="mt-auto border-t border-rule pt-3 text-[0.875rem] font-medium">{h.source}</p>
+            </li>
           ))
         }
-      </div>
-    </Section>
-
-    <Section id="experience" title="Experience">
-      <ol class="grid">
-        {
-          experience.map((r) => {
-            const [shown, more] = [r.bullets.slice(0, 3), r.bullets.slice(3)];
-            return (
-              <li class="grid gap-2 border-t border-rule py-7 first:border-t-0 first:pt-0 sm:grid-cols-[10.5rem_1fr] sm:gap-8">
-                <p class="text-[0.9375rem] text-graphite tabular-nums">
-                  <time datetime={r.startISO}>{r.start}</time> – {r.endISO ? <time datetime={r.endISO}>{r.end}</time> : r.end}
-                </p>
-                <div>
-                  <h3 class="heading text-[1.3125rem]">{r.title}</h3>
-                  <p class="mt-1 text-graphite">
-                    {r.org}
-                    {r.place && `, ${r.place}`}
-                  </p>
-                  <ul class="prose-measure mt-4 grid gap-2">
-                    {shown.map((b) => (
-                      <li class="relative pl-4 before:absolute before:left-0 before:top-[0.75em] before:h-px before:w-2 before:bg-rule-strong">{b}</li>
-                    ))}
-                  </ul>
-                  {more.length > 0 && (
-                    <details class="group prose-measure mt-2">
-                      <summary class="link inline-flex min-h-11 cursor-pointer list-none items-center gap-1 font-medium [&::-webkit-details-marker]:hidden">
-                        <Icon name="lucide:chevron-down" class="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
-                        <span class="group-open:hidden">Show {more.length} more</span>
-                        <span class="hidden group-open:inline">Show less</span>
-                      </summary>
-                      <ul class="mt-1 grid gap-2">
-                        {more.map((b) => (
-                          <li class="relative pl-4 before:absolute before:left-0 before:top-[0.75em] before:h-px before:w-2 before:bg-rule-strong">{b}</li>
-                        ))}
-                      </ul>
-                    </details>
-                  )}
-                </div>
-              </li>
-            );
-          })
-        }
-      </ol>
+      </ul>
     </Section>
 
     <Section
       id="projects"
-      title="Projects"
-      layout="stacked"
-      intro="Three case studies, each with its architecture drawn from the actual code. Hover or tab through a diagram to trace how the parts connect."
+      title="Featured projects"
+      band
+      intro="Each case study covers the problem, architecture, automation, security and outcomes, with an interactive diagram drawn from the code."
     >
-      <div class="grid gap-24">
-        {projects.map((p) => <ProjectCase project={p} />)}
-      </div>
+      <ul class="grid gap-6 lg:grid-cols-3">
+        {
+          projects.map((p) => (
+            <li>
+              <ProjectCard project={p} />
+            </li>
+          ))
+        }
+      </ul>
+    </Section>
+
+    <Section id="experience" title="Professional experience" intro="Cloud, DevOps and software engineering roles in Canada and the UK.">
+      <Experience />
+    </Section>
+
+    <Section
+      id="toolkit"
+      title="Technical toolkit"
+      band
+      intro="Grouped by domain and marked by how I have used each one, rather than self-rated percentages."
+    >
+      <Toolkit />
     </Section>
 
     <Section id="certifications" title="Certifications">
-      <ul class="grid">
-        {
-          certifications.map((c) => (
-            <li class="grid gap-3 border-t border-rule py-6 first:border-t-0 first:pt-0 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-8">
-              <div class="flex gap-4">
-                <Icon name="simple-icons:amazonwebservices" class="mt-1 size-7 shrink-0" aria-hidden="true" />
-                <div>
-                  <h3 class="heading text-[1.25rem]">{c.name}</h3>
-                  <p class="mt-1 text-[0.9375rem] text-graphite">
-                    {c.code ? `${c.code}, ${c.issuer}` : c.issuer}
-                  </p>
-                  <p class="mt-1 inline-flex items-center gap-1.5 text-[0.9375rem] font-medium text-valid">
-                    <Icon name="lucide:badge-check" class="size-4" aria-hidden="true" />
-                    {c.status}
-                  </p>
-                </div>
-              </div>
-              {c.verify && (
-                <a href={c.verify} class="link inline-flex min-h-11 items-center gap-1.5 font-medium sm:justify-self-end" {...ext}>
-                  Verify on Credly
-                  <Icon name="lucide:arrow-up-right" class="size-4" aria-hidden="true" />
-                  <span class="sr-only">: {c.name} (opens in a new tab)</span>
-                </a>
-              )}
-            </li>
-          ))
-        }
-      </ul>
-
-      <h3 class="mt-12 font-semibold">Training and courses</h3>
-      <ul class="mt-3 grid gap-x-10 sm:grid-cols-2">
-        {
-          training.map((t) => (
-            <li class="border-t border-rule py-3">
-              {t.href ? (
-                <a href={t.href} class="link font-medium" {...ext}>
-                  {t.name}
-                  <span class="sr-only"> (opens in a new tab)</span>
-                </a>
-              ) : (
-                <span class="font-medium">{t.name}</span>
-              )}
-              <span class="block text-[0.9375rem] text-graphite">{t.issuer}</span>
-            </li>
-          ))
-        }
-      </ul>
+      <Certifications />
     </Section>
 
-    <Section id="education" title="Education">
-      <ol class="grid">
-        {
-          education.map((e) => (
-            <li class="grid gap-1 border-t border-rule py-6 first:border-t-0 first:pt-0 sm:grid-cols-[10.5rem_1fr] sm:gap-8">
-              <p class="text-[0.9375rem] text-graphite tabular-nums">{e.year}</p>
-              <div>
-                <h3 class="heading text-[1.25rem]">{e.credential}</h3>
-                <p class="mt-1 text-graphite">
-                  {e.school}, {e.place}
-                </p>
-              </div>
-            </li>
-          ))
-        }
-      </ol>
+    <Section id="lab" title="Engineering lab" band intro="Technical articles and working demonstrations, published only when they are finished.">
+      <Lab />
     </Section>
 
-    <Section id="testimonials" title="Testimonials" intro="From colleagues, classmates and teammates, in their own words.">
+    <Section id="about" title="About and education">
+      <div class="grid gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
+        <div class="prose-measure grid gap-4">
+          <p class="text-lg">{profile.summary}</p>
+          {about.map((p) => <p class="text-graphite">{p}</p>)}
+        </div>
+        <div>
+          <h3 class="heading text-[1.25rem]">Education</h3>
+          <ol class="mt-4 grid gap-3">
+            {
+              education.map((e) => (
+                <li class="panel flex gap-4 p-5">
+                  <span class="grid size-10 shrink-0 place-items-center rounded-lg border border-rule bg-sheet-2 text-graphite" aria-hidden="true">
+                    <Icon name="lucide:graduation-cap" class="size-5" />
+                  </span>
+                  <div>
+                    <p class="font-semibold leading-snug">{e.credential}</p>
+                    <p class="mt-1 text-[0.9375rem] text-graphite">
+                      {e.school}, {e.place}, {e.year}
+                    </p>
+                  </div>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </div>
+    </Section>
+
+    <Section id="testimonials" title="Testimonials" band intro="From colleagues, classmates and teammates, in their own words.">
       <Testimonials />
     </Section>
 
     <Section id="contact" title="Contact">
-      <p class="prose-measure text-lg">
-        I'm looking for cloud, DevOps, SRE and support roles in Canada. Email is the best way to reach me.
-      </p>
-      <a
-        href={`mailto:${profile.email}`}
-        class="heading mt-6 inline-block break-all text-[1.5rem] text-signal underline decoration-1 underline-offset-[0.2em] sm:text-[2.25rem]"
-      >
-        {profile.email}
-      </a>
-      <ul class="mt-10 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-4">
-        <li class="border-t border-rule py-3">
-          <span class="block text-[0.9375rem] text-graphite">Phone</span>
-          <a href={profile.phoneHref} class="link font-medium">{profile.phone}</a>
-        </li>
-        <li class="border-t border-rule py-3">
-          <span class="block text-[0.9375rem] text-graphite">LinkedIn</span>
-          <a href={profile.links.linkedin} class="link font-medium" {...ext}>
-            hamzahmedsiddiqui<span class="sr-only"> (opens in a new tab)</span>
+      <div class="panel grid gap-8 p-6 sm:p-10 lg:grid-cols-[1.3fr_1fr] lg:items-center">
+        <div>
+          <p class="status">{profile.availability}</p>
+          <p class="prose-measure mt-4 text-lg">Email is the best way to reach me about cloud, DevOps, SRE and support roles.</p>
+          <a
+            href={`mailto:${profile.email}`}
+            class="heading mt-5 inline-block break-all text-[1.375rem] text-signal underline decoration-1 underline-offset-[0.2em] sm:text-[2rem]"
+          >
+            {profile.email}
           </a>
-        </li>
-        <li class="border-t border-rule py-3">
-          <span class="block text-[0.9375rem] text-graphite">GitHub</span>
-          <a href={profile.links.github} class="link font-medium" {...ext}>
-            HamzaSid020<span class="sr-only"> (opens in a new tab)</span>
-          </a>
-        </li>
-        <li class="border-t border-rule py-3">
-          <span class="block text-[0.9375rem] text-graphite">Resume</span>
-          <a href={`${base}${profile.resume}`} class="link font-medium" download>Download PDF</a>
-        </li>
-      </ul>
+        </div>
+        <ul class="grid gap-2">
+          <li>
+            <a href={profile.links.linkedin} class="contact-row" {...ext}>
+              <Icon name="simple-icons:linkedin" class="size-5" aria-hidden="true" />
+              <span><span class="block font-medium">LinkedIn</span><span class="block text-[0.875rem] text-graphite">hamzahmedsiddiqui</span></span>
+              <span class="sr-only">(opens in a new tab)</span>
+            </a>
+          </li>
+          <li>
+            <a href={profile.links.github} class="contact-row" {...ext}>
+              <Icon name="simple-icons:github" class="size-5" aria-hidden="true" />
+              <span><span class="block font-medium">GitHub</span><span class="block text-[0.875rem] text-graphite">HamzaSid020</span></span>
+              <span class="sr-only">(opens in a new tab)</span>
+            </a>
+          </li>
+          <li>
+            <a href={`${base}${profile.resume}`} class="contact-row" download>
+              <Icon name="lucide:file-down" class="size-5" aria-hidden="true" />
+              <span><span class="block font-medium">Resume</span><span class="block text-[0.875rem] text-graphite">PDF, 2 pages</span></span>
+            </a>
+          </li>
+        </ul>
+      </div>
     </Section>
   </main>
 
-  <footer class="border-t border-rule">
-    <div class="mx-auto flex max-w-[75rem] flex-col gap-4 px-5 py-8 text-[0.9375rem] text-graphite sm:flex-row sm:items-center sm:justify-between sm:px-8">
-      <p>© {year} {profile.name}. Built with Astro and hosted on GitHub Pages.</p>
-      <ul class="flex items-center gap-1">
-        <li>
-          <a href={profile.links.github} class="inline-flex size-11 items-center justify-center rounded-md hover:text-ink" {...ext}>
-            <Icon name="simple-icons:github" class="size-[1.125rem]" aria-hidden="true" /><span class="sr-only">GitHub</span>
-          </a>
-        </li>
-        <li>
-          <a href={profile.links.linkedin} class="inline-flex size-11 items-center justify-center rounded-md hover:text-ink" {...ext}>
-            <Icon name="simple-icons:linkedin" class="size-[1.125rem]" aria-hidden="true" /><span class="sr-only">LinkedIn</span>
-          </a>
-        </li>
-        <li>
-          <a href={profile.links.instagram} class="inline-flex size-11 items-center justify-center rounded-md hover:text-ink" {...ext}>
-            <Icon name="simple-icons:instagram" class="size-[1.125rem]" aria-hidden="true" /><span class="sr-only">Instagram</span>
-          </a>
-        </li>
-        <li>
-          <a href={profile.links.facebook} class="inline-flex size-11 items-center justify-center rounded-md hover:text-ink" {...ext}>
-            <Icon name="simple-icons:facebook" class="size-[1.125rem]" aria-hidden="true" /><span class="sr-only">Facebook</span>
-          </a>
-        </li>
-        <li>
-          <a href="#top" class="ml-2 inline-flex min-h-11 items-center gap-1 rounded-md px-2 hover:text-ink">
-            Back to top
-            <Icon name="lucide:arrow-up" class="size-4" aria-hidden="true" />
-          </a>
-        </li>
-      </ul>
-    </div>
-  </footer>
+  <Footer />
 </Base>
+
+<style>
+  .contact-row {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    min-height: 3.5rem;
+    padding: 0.6rem 1rem;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    text-decoration: none;
+    transition: border-color 150ms ease;
+  }
+  .contact-row:hover {
+    border-color: var(--signal);
+  }
+</style>

@@ -1,76 +1,70 @@
-# Design Plan (Phase 2)
+# Design Plan (v2, "midnight control plane")
+
+Replaces the v1 "drawing set" plan. v1 was technically sound, but it read like an online resume and documentation: one long text column, a side heading column on every section, and few visual anchors.
 
 ## Subject, audience, job
 
-- **Subject:** an AWS-certified cloud and DevOps engineer early in his career, whose evidence is real infrastructure code: Terraform, pipelines and Kubernetes manifests.
-- **Audience:** Canadian technical recruiters (30-second scan) and hiring managers and engineers (5-minute deep read of the projects).
+- **Subject:** an AWS-certified cloud and DevOps engineer early in his career. His evidence is real infrastructure code: Terraform, pipelines and Kubernetes manifests.
+- **Audience:** Canadian technical recruiters, who do a 30-second scan, and hiring managers and engineers, who spend 5 minutes on a case study.
 - **Primary job:**
-  1. Within one screen, show the roles, certifications and location.
-  2. Then prove it with architecture-level case studies tied to public repos.
+  1. In the first screen, show the person, the role, the location, availability and four verified numbers.
+  2. Then prove them with project cards that lead to case studies.
 
-## Concept: "drawing set"
+## Concept
 
-Infrastructure engineers communicate through architecture drawings. The site borrows the vernacular of a technical drawing set: drafting-film background, ink linework, one blueprint-ultramarine ink, labelled boundaries (Region, VPC, cluster) and precise diagram lines. The rest of the page stays quiet so the diagrams are the one memorable element.
+The concept is a midnight operations console. Navy surfaces hold one action colour and one status colour. The architecture-diagram vernacular (dashed boundaries with a small label) carries over from v1. It is used once outside the diagrams: around the hero portrait, where the boundary is labelled with the location.
 
 ## Color
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `paper` | `#EEF0EC` | `#131925` | page background |
-| `sheet` | `#F8F9F6` | `#1A2130` | raised surfaces: diagram panels, header |
-| `ink` | `#18212B` | `#E4E7EC` | text, diagram lines |
-| `graphite` | `#4F5A65` | `#A0A9B8` | secondary text (AA on paper and sheet) |
-| `rule` | `#C7CCC5` | `#2D3648` | hairlines, borders |
-| `signal` | `#2D43C4` | `#9AA9FF` | the single accent: links, focus, active diagram flow |
-| `valid` | `#1C6B45` | `#6FD39E` | semantic only: "valid through" on certifications |
+| `paper` | `#F4F6FA` | `#0C1424` | page background |
+| `sheet` | `#FFFFFF` | `#111C31` | panels and cards |
+| `sheet-2` | `#EEF2F8` | `#15223B` | alternate section band, chips |
+| `ink` | `#0F1B2E` | `#E4EAF4` | text, diagram lines |
+| `graphite` | `#4A5872` | `#9BA8BF` | secondary text (AA on every surface) |
+| `rule` / `rule-strong` | `#DDE3ED` / `#B4BFD1` | `#1F2C47` / `#33446B` | borders, dashed boundaries |
+| `signal` (blue) | `#2352C8` | `#84A6FF` | actions and links only |
+| `pulse` (cyan) | `#0A7487` | `#5FD0E2` | live status only: open-to-work, project status, the active path in a diagram |
+| `valid` | `#1B6B45` | `#6FD39E` | certification validity |
+
+Dark is the default theme. Light is a full theme with the same hierarchy, not an inverted afterthought.
 
 ## Type
 
 - **Archivo (variable, with a width axis)** is the only text family.
-  - Display uses width 125 (expanded) at weights 600–700.
-  - Body text is width 100 at weight 400, 17 px, line-height 1.6, with a measure of 68 characters or fewer.
-- **JetBrains Mono** is used only for literal code tokens, such as `aws_lambda_function` or resource counts inside diagrams. It is never used for UI labels.
-- **Scale** (1.25 ratio): 14 / 17 / 21 / 27 / 34 / 42 / 64–88 px (hero, clamp).
-- Sentence case everywhere. No tracked-out caps eyebrows and no middle-dot meta strings.
+  - Display uses width 125 at weight 650. It is used for the name, case-study titles and metric values.
+  - Headings use width 115 at weight 620.
+  - Body text is width 100, 17 px, line-height 1.6, with a measure of 66 characters or fewer.
+- **JetBrains Mono** is used only inside diagrams, for literal service names and ports.
+- Sentence case throughout, with no all-caps eyebrows.
 
 ## Layout
 
 ```
-┌ header: Hamza Siddiqui ............ About Experience Projects Certifications Contact  [◐] [Resume] ┐
-│                                                                                                     │
-│  Cloud and DevOps engineer building                      (expanded display, left aligned)          │
-│  automated AWS infrastructure.                                                                      │
-│  short factual sentence (resume summary)                                                            │
-│  [Download resume] [Email]  GitHub  LinkedIn                                                        │
-│ ─────────────────────────────────────────────────────────────────────────────────────────────────  │
-│  Based in            Certified                                Looking for                           │
-│  Mississauga, ON     AWS Solutions Architect – Associate      Cloud, DevOps, SRE, Cloud Support…   │
-│                      AWS Cloud Practitioner · Agentic AI                                            │
-└─────────────────────────────────────────────────────────────────────────────────────────────────────┘
-About:       photo (small, square) | 2 short paragraphs
-Skills:      3-column grid of 9 domains; key tools get monochrome brand icons
-Experience:  date column | role, company, bullets   (a real sequence, so a timeline is justified)
-Projects:    per project: title + summary + repo/role meta
-             full-width DIAGRAM panel (drafting grid only here)
-             2-col: Problem / Architecture / Implementation / Automation / Security / Outcomes
-Certs:       3 AWS rows with validity and a "Verify on Credly" link; training list below
-Education:   3 rows
-Contact:     large email link, phone, LinkedIn, GitHub, resume; footer with Instagram/Facebook
+Hero:        [status dot] open to roles             ┌╌ Mississauga, Ontario ╌╌╌┐
+             Hamza Siddiqui (display)               ╎  portrait 4:5             ╎
+             Cloud & DevOps Engineer                ╎ [SAA badge tag]           ╎
+             intro · location · [View projects] [Download resume] GH LI └╌╌╌╌╌╌╌╌╌╌╌╌╌┘
+             ┌ 3+ years │ 3 AWS │ 47 │ < 10 min ┐   (verified metric strip)
+Sections:    heading left, short intro right; content full width below; alternate bands
+Projects:    3 cards: real visual → status → title → teaser → 3 metrics → tech chips → [Case study] [GitHub]
+Experience:  vertical timeline; compact cards with logo, 2–3 highlights, tags, "Show more"
+Toolkit:     6 domain cards; chips styled by evidence: filled = work, outlined = projects, dashed = working knowledge
+Case pages:  /projects/<slug>/: header + metrics, real visual, interactive diagram, contribution split (team work), six sections
 ```
-
-- Content is left-aligned and the max width is 1200 px. On mobile everything stacks, the nav becomes a disclosure menu, and the diagrams reflow to a vertical layout.
 
 ## Principles
 
-1. **Evidence over adjectives.** Every claim maps to the resume or a repo file. No invented numbers.
-2. **The diagrams are the hero of the content.** They are drawn as accurate SVG, show the trust boundaries and are keyboard-focusable. Each has a text equivalent.
-3. **One motion moment.** A diagram's flow lines draw once when it scrolls into view, and nodes highlight their connections on hover or focus. Nothing else animates unprompted, and reduced-motion users see the final state.
-4. **Visible by default.** No content depends on JavaScript to appear.
-5. **Radius hierarchy:** buttons 6 px, panels 10 px, everything else square with hairline rules. There are no shadow cards.
+1. **Evidence over adjectives.** Every number maps to the resume, a repository file or commit history, or a credential page.
+2. **Honest states.** Concept work carries a dashed status marker and "Concept, not built". The lab shows an empty state rather than placeholder articles.
+3. **One motion moment per page.** On the home page the hero copy settles and the boundary draws in. On case pages the diagram flow lines draw in. Everything else moves only in response to the user. Reduced motion shows the final state.
+4. **Radius hierarchy:** panels 14 px, buttons 8 px, chips 6 px. There are no shadows in dark mode, and only a faint one in light mode.
+5. **Visible by default.** No content depends on JavaScript.
 
 ## Review against generic defaults
 
-- **Rejected:** the database suggested slate `#0F172A` with sky `#0369A1` in a Swiss minimal style. That is the default "professional SaaS" palette. It was replaced with drafting-film paper and ultramarine ink, which come from the drawing-set concept.
-- **Rejected:** a dark-only neon cyan theme (the current site). It is a near-black + single bright accent default.
-- **Rejected:** a name-as-giant-headline hero. Recruiters scan for the role, so the headline is the role statement and the name lives in the header and title.
-- **Avoided:** mono UI labels, all-caps eyebrows, 01/02/03 numbering (except the experience timeline, which is a real sequence), → glyphs on buttons, and identical rounded cards.
+- The brief asks for midnight navy with blue and cyan accents. Navy with cyan easily becomes the "neon developer" look, so cyan is restricted to status signals and never used for decoration or glow.
+- **Rejected:** the design database's suggestion of a slate background, a green "run" accent and monospace UI labels. It is the default developer-tool look.
+- **Rejected:** identical rounded cards with the same shadow on everything. Panels, chips and buttons have distinct radii, and dark mode uses borders, not shadows.
+- **Kept from v1:** Archivo's wide cut, because it is distinctive and already loaded, and the diagram vernacular.

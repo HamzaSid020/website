@@ -1,0 +1,31 @@
+---
+import { Icon } from 'astro-icon/components';
+import { profile } from '../data/portfolio';
+
+const year = new Date().getFullYear();
+const ext = { target: '_blank', rel: 'noopener' } as const;
+---
+
+<footer class="border-t border-rule">
+  <div class="wrap flex flex-col gap-4 py-8 text-[0.9375rem] text-graphite sm:flex-row sm:items-center sm:justify-between">
+    <p>© {year} {profile.name}. Built with Astro, hosted on GitHub Pages.</p>
+    <ul class="flex items-center gap-1">
+      <li>
+        <a href={profile.links.github} class="icon-btn" {...ext}>
+          <Icon name="simple-icons:github" class="size-[1.125rem]" aria-hidden="true" /><span class="sr-only">GitHub (opens in a new tab)</span>
+        </a>
+      </li>
+      <li>
+        <a href={profile.links.linkedin} class="icon-btn" {...ext}>
+          <Icon name="simple-icons:linkedin" class="size-[1.125rem]" aria-hidden="true" /><span class="sr-only">LinkedIn (opens in a new tab)</span>
+        </a>
+      </li>
+      <li>
+        <a href="#top" class="ml-2 inline-flex min-h-11 items-center gap-1 rounded-md px-2 hover:text-ink">
+          Back to top
+          <Icon name="lucide:arrow-up" class="size-4" aria-hidden="true" />
+        </a>
+      </li>
+    </ul>
+  </div>
+</footer>

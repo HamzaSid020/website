@@ -1,0 +1,72 @@
+---
+import { Image } from 'astro:assets';
+import { Icon } from 'astro-icon/components';
+import { certifications, training } from '../data/portfolio';
+
+const ext = { target: '_blank', rel: 'noopener' } as const;
+---
+
+<h3 class="heading text-[1.25rem]">Professional certifications</h3>
+<ul class="mt-5 grid gap-5 md:grid-cols-3">
+  {
+    certifications.map((c) => (
+      <li class="panel flex flex-col p-6">
+        <div class="flex items-start gap-4">
+          {c.badge ? (
+            <Image src={c.badge} alt={`${c.name} badge`} width={88} height={88} widths={[88, 176]} sizes="88px" class="size-[5.5rem] shrink-0" loading="lazy" />
+          ) : (
+            <span class="grid size-[5.5rem] shrink-0 place-items-center rounded-xl border border-dashed border-rule-strong text-graphite" aria-hidden="true">
+              <Icon name="simple-icons:amazonwebservices" class="size-9" />
+            </span>
+          )}
+          <p class="mt-1 inline-flex items-center gap-1.5 text-[0.875rem] font-medium text-valid">
+            <Icon name="lucide:badge-check" class="size-4 shrink-0" aria-hidden="true" />
+            {c.status}
+          </p>
+        </div>
+        <h4 class="heading mt-5 text-[1.1875rem]">{c.name}</h4>
+        <p class="mt-1 text-[0.9375rem] text-graphite">{c.code ? `${c.code}, ${c.issuer}` : c.issuer}</p>
+        <div class="mt-auto pt-5">
+          {c.verify ? (
+            <a href={c.verify} class="btn btn-secondary !min-h-11 w-full" {...ext}>
+              <Icon name="lucide:shield-check" class="size-4" aria-hidden="true" />
+              Verify on Credly
+              <span class="sr-only">: {c.name} (opens in a new tab)</span>
+            </a>
+          ) : (
+            <p class="text-[0.875rem] text-graphite">No public verification link yet.</p>
+          )}
+        </div>
+      </li>
+    ))
+  }
+</ul>
+
+<h3 class="heading mt-14 text-[1.25rem]">Training badges and courses</h3>
+<p class="mt-2 text-[0.9375rem] text-graphite">Completion credentials, not certification exams.</p>
+<ul class="mt-5 grid gap-x-8 gap-y-1 md:grid-cols-2">
+  {
+    training.map((t) => (
+      <li class="flex min-h-[4.5rem] items-center gap-4 border-t border-rule py-3">
+        {t.badge ? (
+          <Image src={t.badge} alt="" width={48} height={48} widths={[48, 96]} sizes="48px" class="size-12 shrink-0" loading="lazy" />
+        ) : (
+          <span class="grid size-12 shrink-0 place-items-center rounded-lg border border-rule text-graphite" aria-hidden="true">
+            <Icon name="lucide:graduation-cap" class="size-5" />
+          </span>
+        )}
+        <span class="min-w-0">
+          {t.href ? (
+            <a href={t.href} class="link inline-block py-0.5 font-medium" {...ext}>
+              {t.name}
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          ) : (
+            <span class="font-medium">{t.name}</span>
+          )}
+          <span class="block text-[0.875rem] text-graphite">{t.issuer}</span>
+        </span>
+      </li>
+    ))
+  }
+</ul>

@@ -1,0 +1,127 @@
+---
+import { Image } from 'astro:assets';
+import { Icon } from 'astro-icon/components';
+import Diagram from './diagrams/Diagram.astro';
+import type { Project } from '../data/portfolio';
+
+interface Props {
+  project: Project;
+}
+
+const { project: p } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const href = `${base}projects/${p.slug}/`;
+const headingId = `card-${p.slug}`;
+const shownTech = p.tech.slice(0, 5);
+const moreTech = p.tech.length - shownTech.length;
+---
+
+<article aria-labelledby={headingId} class="card panel @container flex h-full flex-col overflow-hidden">
+  <div class="grid h-full grid-rows-[auto_1fr] @[40rem]:grid-cols-[1.05fr_1fr] @[40rem]:grid-rows-1">
+    <div class="visual">
+      {
+        p.visual.kind === 'image' ? (
+          <figure class="m-0 h-full">
+            <Image
+              src={p.visual.card ?? p.visual.src}
+              alt={p.visual.alt}
+              widths={[480, 720, 960]}
+              sizes="(min-width: 1024px) 24rem, (min-width: 640px) 45vw, 92vw"
+              class="h-full w-full object-cover object-left-top"
+              loading="lazy"
+            />
+            <figcaption class="sr-only">{p.visual.caption}</figcaption>
+          </figure>
+        ) : (
+          <div class="concept-visual">
+            <Diagram spec={p.diagram} variant="preview" />
+          </div>
+        )
+      }
+    </div>
+
+    <div class="flex flex-col gap-4 p-6">
+      <p class:list={['status', p.status.tone === 'concept' && 'status-concept']}>{p.status.label}</p>
+
+      <div>
+        <h3 id={headingId} class="heading text-[1.5rem]">
+          <a href={href} class="no-underline hover:underline">{p.title}</a>
+        </h3>
+        <p class="mt-1 text-[0.9375rem] text-graphite">{p.kind}</p>
+      </div>
+
+      <p class="text-[0.9875rem]">{p.teaser}</p>
+
+      {
+        p.metrics.length > 0 ? (
+          <dl class="grid grid-cols-3 gap-3 border-y border-rule py-3.5">
+            {p.metrics.map((m) => (
+              <div class="flex flex-col">
+                <dt class="order-last mt-0.5 text-[0.8125rem] leading-snug text-graphite">{m.label}</dt>
+                <dd class="heading text-[1.3125rem]">{m.value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <p class="border-y border-rule py-3.5 text-[0.875rem] text-graphite">No metrics: nothing has been built or measured yet.</p>
+        )
+      }
+
+      <ul class="flex flex-wrap gap-1.5" aria-label="Technologies">
+        {shownTech.map((t) => <li class="chip">{t}</li>)}
+        {moreTech > 0 && <li class="chip text-graphite">+{moreTech} more</li>}
+      </ul>
+
+      <div class="mt-auto flex flex-wrap items-center gap-2 pt-2">
+        <a href={href} class="btn btn-primary !min-h-11">
+          View case study<span class="sr-only">: {p.title}</span>
+        </a>
+        {
+          p.repo ? (
+            <a href={p.repo} class="btn btn-secondary !min-h-11" target="_blank" rel="noopener">
+              <Icon name="simple-icons:github" class="size-4" aria-hidden="true" />
+              GitHub
+              <span class="sr-only">repository for {p.title} (opens in a new tab)</span>
+            </a>
+          ) : (
+            <span class="px-2 text-[0.875rem] text-graphite">No repository yet</span>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</article>
+
+<style>
+  .card {
+    transition: border-color 150ms ease;
+  }
+  .card:hover,
+  .card:focus-within {
+    border-color: var(--rule-strong);
+  }
+  .visual {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-bottom: 1px solid var(--rule);
+    background: #fff;
+  }
+  @container (min-width: 40rem) {
+    .visual {
+      aspect-ratio: auto;
+      min-height: 100%;
+      border-bottom: 0;
+      border-right: 1px solid var(--rule);
+    }
+  }
+  .concept-visual {
+    display: grid;
+    height: 100%;
+    place-items: center;
+    padding: 0.75rem;
+    background:
+      linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 20px 20px,
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 20px 20px,
+      var(--sheet-2);
+  }
+</style>
