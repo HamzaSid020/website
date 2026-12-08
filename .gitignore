@@ -1,3 +1,11 @@
 node_modules/
 dist/
 .astro/
+
+# AI tool / skill installer files
+.*/
+!.github/
+!.gitignore
+skills/
+data/
+skills-lock.json
